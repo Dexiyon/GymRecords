@@ -12,13 +12,13 @@
       </v-app-bar-title>
       <template #append>
         <v-switch class="pr-2" false-icon="mdi-white-balance-sunny" hide-details inset true-icon="mdi-moon-waning-crescent" v-model="toggleTheme"></v-switch>
-        <template v-if="mobile">
+        <!-- <template v-if="false && mobile">
           <v-app-bar-nav-icon @click="toggleNav = !toggleNav"></v-app-bar-nav-icon>
-        </template>
+        </template> -->
       </template>
     </v-app-bar>
 
-    <v-navigation-drawer v-model="toggleNav" :expand-on-hover="!mobile" :location="mobile ? 'right' : 'left'" :permanent="smAndUp">
+    <v-navigation-drawer v-if="!mobile" v-model="toggleNav" :expand-on-hover="!mobile" :location="mobile ? 'right' : 'left'" :permanent="smAndUp">
       <v-list-item class="py-3" @click="setUser" prepend-icon="mdi-account" title>{{ StoreCommon.userdata.name }}</v-list-item>
       <v-divider></v-divider>
       <v-list-item v-for="item in NAVLIST" :key="item.title"
@@ -30,13 +30,20 @@
         :value="item.title"></v-list-item>
     </v-navigation-drawer>
 
-    <v-main>
+    <v-main style="padding-bottom: 64px;">
       <router-view />
     </v-main>
+
+    <v-bottom-navigation v-if="mobile" active bg-color="orange-lighten-5" class="pt-1" color="orange-lighten-5" grow height="64px" v-model="bottomNav">
+      <v-navigation-btn v-for="item in NAVLIST" :key="item.title"
+        :class="{ 'selected-navigation-btn' : item.title === route.name }" @click="router.push({ name: item.title })" :icon="item.icon" :text="item.title" :value="item.title"></v-navigation-btn>
+      <v-navigation-btn @click="setUser" icon="mdi-account" :text="StoreCommon.userdata.name" :value="StoreCommon.loginid">
+      </v-navigation-btn>
+    </v-bottom-navigation>
   </v-app>
 
   <v-dialog v-model="dialog" no-click-animation :persistent="ComUtils.isEmptyString(StoreCommon.loginid)" scrim="grey" width="200">
-    <v-card elevation="0" :rounded="!mobile && 15">
+    <v-card rounded="15">
       <v-card-title class="bg-orange-lighten-2">Select user</v-card-title>
       <v-card-text>
         <PartsTextSelect :items="StoreCommon.users.map(user => { return { title: user.name, value: user.id } }).sort((a, b) => a.title.localeCompare(b.title))" v-model="loginid"></PartsTextSelect>
@@ -47,7 +54,7 @@
 
 <script setup>
   import { computed, onMounted, ref, watch } from 'vue';
-  import { useRouter } from 'vue-router';
+  import { useRoute, useRouter } from 'vue-router';
   import { useDisplay, useTheme } from 'vuetify';
   import { useCommonStore } from './store/StoreCommon';
   import * as ComDbUtils from '@/common/ComDbUtils.js';
@@ -59,11 +66,13 @@
    * VARIABLES
    */
   // Imports
+  const route = useRoute();
   const router = useRouter();
   const StoreCommon = useCommonStore();
   const theme = useTheme();
   const { mobile, smAndUp } = useDisplay();
 
+  const bottomNav = ref('home');
   const toggleNav = ref(true);
   const toggleTheme = ref(false);
 
@@ -113,9 +122,11 @@
   const setUser = () => {
     loginid.value = StoreCommon.loginid;
     dialog.value = true;
+    bottomNav.value = route.name;
   }
 
-  watch(loginid, (newvalue) => {
+  watch(loginid, (newvalue, oldvalue) => {
+    if (!oldvalue && !ComUtils.isEmptyString(StoreCommon.loginid)) return;
     StoreCommon.setUser(newvalue);
     setTheme();
     router.push({ name: 'home' });
@@ -135,3 +146,10 @@
   });
 </script>
 
+<style scoped>
+  .selected-navigation-btn {
+    background: #FFB74D;  /* orange-lighten-2 */
+    border-radius: 12px 12px 0 0;
+    color: black !important;
+  }
+</style>

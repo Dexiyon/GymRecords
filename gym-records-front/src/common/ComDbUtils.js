@@ -2,6 +2,17 @@ import { supabase } from '@/lib/supabaseClient.js';
 import * as ComUtils from '@/common/ComUtils.js';
 import { useCommonStore } from "@/store/StoreCommon";
 
+/**
+ * Common
+ */
+const getLoginId = () => {
+  return useCommonStore().loginid;
+}
+
+/**
+ * Database
+ */
+
 const deleteTable = async (p_table, p_id) => {
   const StoreCommon = useCommonStore()
   StoreCommon.loading = true;
@@ -21,6 +32,27 @@ const deleteTable = async (p_table, p_id) => {
   }
 
   StoreCommon.loading = false;
+}
+
+/**
+ * 
+ * @param {String} p_table Table name
+ * @param {Object} p_data Data, ex: { user_id: 'yon' }
+ * @returns 
+ */
+const insertIntoTable = async (p_table, p_data) => {
+  console.log(p_table, p_data);
+  const StoreCommon = useCommonStore();
+  StoreCommon.loading = true;
+
+  const { error } = await supabase.from(p_table).insert(p_data);
+  if (error) {
+    alert('Error inserting data to table ' + p_table);
+    console.error(error);
+  }
+
+  StoreCommon.loading = false;
+  return;
 }
 
 const insertTable = async (p_table, p_data) => {
@@ -77,6 +109,47 @@ const selectTable = async (p_table, p_cond) => {
   return tabledata;
 }
 
+/**
+ * 
+ * @param {String} p_table Table name
+ * @param {Object} p_cond Select conditions, ex: { month: '2026-11' }
+ * @returns 
+ */
+const selectFromTable = async (p_table, p_cond) => {
+  const StoreCommon = useCommonStore()
+  StoreCommon.loading = true;
+
+  let query = supabase.from(p_table).select();
+
+  if (!ComUtils.isEmptyObject(p_cond)) {
+    for (const prop of Object.keys(p_cond)) {
+      const value = p_cond[prop];
+      if (value.includes('%')) {
+        query = query.like(prop, value);
+      }
+      else {
+        query = query.eq(prop, value);
+      }
+    }
+  }
+
+  let tabledata = [];
+  const { data, error: fetchError } = await query;
+  if (fetchError) {
+    alert('Error fetching data from table ' + p_table);
+  }
+  else if (data.length > 0) {
+    data.forEach(row => {
+      const tablerow = row.data;
+      tablerow.id = row.id;
+      tabledata.push(tablerow);
+    });
+  }
+
+  StoreCommon.loading = false;
+  return tabledata;
+}
+
 const selectTableByLogin = async (p_table, p_store) => {
   return await selectTable(p_table, [{ columnname: 'user_id', value: p_store.loginid }]);
 }
@@ -96,5 +169,7 @@ const updateTable = async (p_table, p_id, p_data) => {
 }
 
 export {
-  deleteTable, insertTable, insertTableByLogin, selectTable, selectTableByLogin, updateTable
+  deleteTable, insertIntoTable, insertTable, insertTableByLogin,
+  selectFromTable, selectTable, selectTableByLogin,
+  updateTable
 }

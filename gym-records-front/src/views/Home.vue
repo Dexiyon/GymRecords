@@ -2,7 +2,7 @@
   <v-container :class="{ 'pa-0' : mobile }" style="min-width: 100%;">
     <v-card elevation="0" :rounded="!mobile && 15" width="100%">
       <v-card-title :class="{ 'd-flex justify-center' : mobile }">Today is {{ ComUtils.formatDate(new Date(), 'fullDateWithWeekday') }}</v-card-title>
-      <v-card-text>
+      <v-card-text class="px-2">
         <div :class="{ 'd-flex justify-center' : mobile }">
           <v-btn @click="addRecord" color="green" size="x-large" variant="flat">Add Record Today</v-btn>
         </div>
@@ -10,12 +10,14 @@
         <div class="mt-4">
           <div class="text-title-large" :class="{ 'd-flex justify-center' : mobile }">Latest Record</div>
           <v-card v-if="!ComUtils.isEmptyObject(latestRecord)"
-            color="bg-orange-lighten-5" elevation="0" rounded="15" :width="mobile ? '' : '600'">
-            <v-card-title class="bg-orange-lighten-2">{{ ComUtils.formatDate(latestRecord.date, 'fullDateWithWeekday') }}</v-card-title>
+            class="border" @click="editRecord" elevation="0" rounded="15" :width="mobile ? '' : '600'">
+            <v-card-title class="d-flex">
+              <div>{{ ComUtils.formatDate(latestRecord.date, 'fullDateWithWeekday') }}</div>
+              <v-spacer></v-spacer>
+              <v-btn color="blue" icon="mdi-pencil" size="x-small" variant="text"></v-btn>
+            </v-card-title>
             <v-card-text>
-              <div class="mt-4">
                 <PartsRecordsSummary :exercises="latestRecord.exercises"></PartsRecordsSummary>
-              </div>
             </v-card-text>
           </v-card>
         </div>
@@ -82,12 +84,14 @@
     router.push({ name: 'records' });
   }
 
+  const editRecord = () => {
+    StoreCommon.editRecord = latestRecord.value;
+    router.push({ name: 'records' });
+  }
+
   const getLatestRecord = async () => {
-    let records = StoreCommon.records;
-    if (ComUtils.isEmptyArray(records)) {
-      StoreCommon.records = await ComDbUtils.selectTableByLogin('t_gym_records', StoreCommon);
-      records = StoreCommon.records;
-    }
+    const records = await ComDbUtils.selectFromTable('t_gym_records', { user_id: StoreCommon.loginid });
+    if (ComUtils.isEmptyArray(records)) return;
     latestRecord.value = records.sort((a, b) => b.date.localeCompare(a.date))[0];
   }
 </script>

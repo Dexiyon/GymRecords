@@ -3,6 +3,12 @@ html {
 }
 
 .mobile-card:active {
-    background-color: #FFE0B2;
-    transition: background-color 0.3s ease;
+  background-color: #FFE0B2;
+  transition: background-color 0.3s ease;
+}
+
+@media only screen and (max-width: 600px) {
+  .v-data-table-headers--mobile {
+    display: none !important;
   }
+}

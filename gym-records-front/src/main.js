@@ -1,5 +1,7 @@
 import { createApp } from 'vue';
 import { createPinia } from 'pinia';
+import { VMonthPicker } from 'vuetify/labs/VMonthPicker';
+import { VNavigationBtn } from 'vuetify/labs/VNavigationBtn';
 import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
 import App from './App.vue';
 import '@/assets/common.css';
@@ -15,6 +17,10 @@ import { createVuetify } from 'vuetify';
 const vuetify = createVuetify({
   theme: {
     defaultTheme: 'system'
+  },
+  components: {
+    VMonthPicker,
+    VNavigationBtn
   }
 });
 

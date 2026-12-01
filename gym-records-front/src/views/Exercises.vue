@@ -8,13 +8,15 @@
           <v-btn @click="getList" color="amber" icon="mdi-refresh" size="x-small" variant="flat"></v-btn>
           <v-spacer></v-spacer>
           <v-btn @click="openDialog('Add')" color="green" icon="mdi-plus" size="x-small" variant="flat"></v-btn>
-          <v-btn class="ml-3" @click="doDelete" :color="!selected.length ? 'grey' : 'red'" :disabled="!selected.length" icon="mdi-trash-can" size="x-small" variant="flat"></v-btn>
+          <!-- <v-btn class="ml-3" @click="doDelete" :color="!selected.length ? 'grey' : 'red'" :disabled="!selected.length" icon="mdi-trash-can" size="x-small" variant="flat"></v-btn> -->
         </div>
 
         <v-data-table v-model="selected"
-          :headers="HEADERS" :items="items" item-value="id"
+          :headers="HEADERS" :items="items" :items-per-page="-1" item-value="id"
           :loading="StoreCommon.loading" :mobile="mobile"
-          show-select :sort-by="[{ key: 'name', order: 'asc' }]">
+          :show-select="false" :sort-by="[{ key: 'name', order: 'asc' }]"
+          class="px-2"
+        >
 
           <!-- Common -->
           <template #no-data>
@@ -43,10 +45,10 @@
 
           <!-- Mobile -->
           <template v-if="mobile" #item="{ internalItem, isSelected, toggleSelect }">
-            <v-card class="border-b mb-1 mobile-card" :class="{ 'bg-orange-lighten-4' : isSelected(internalItem) }" elevation="0" rounded="15">
+            <v-card class="border mb-2 mobile-card" :class="{ 'bg-orange-lighten-4' : isSelected(internalItem) }" elevation="0" rounded="15">
               <v-card-text class="d-flex align-center">
-                <v-checkbox-btn class="mr-4" :model-value="isSelected(internalItem)" @update:model-value="toggleSelect(internalItem)" style="max-width: max-content;"
-                ></v-checkbox-btn>
+                <!-- <v-checkbox-btn class="mr-4" :model-value="isSelected(internalItem)" @update:model-value="toggleSelect(internalItem)" style="max-width: max-content;"
+                ></v-checkbox-btn> -->
                 <div class="d-flex align-center w-100" @click="openDialog('Edit', internalItem.raw)">
                   <div>
                     <div class="d-flex">

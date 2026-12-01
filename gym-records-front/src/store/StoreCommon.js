@@ -28,6 +28,7 @@ export const useCommonStore = defineStore('StoreCommon', {
      * Records
      */
     addRecord: false,
+    editRecord: {},
     records: []
 
   }),

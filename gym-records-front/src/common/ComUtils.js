@@ -6,6 +6,9 @@ const formatDate = (p_date, p_format) => {
   if (p_format === 'fullDateWithWeekday') {
     return new Date(p_date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
   }
+  if (p_format === 'monthAndYear') {
+    return new Date(p_date).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  }
   return p_date;
 }
 

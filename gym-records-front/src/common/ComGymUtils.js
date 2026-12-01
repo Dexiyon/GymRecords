@@ -34,6 +34,7 @@ const getCategories = () => {
 }
 
 const getCategoryColor = (p_name) => {
+  if (!p_name) return 'orange';
   return CATEGORIES[p_name].color;
 }
 

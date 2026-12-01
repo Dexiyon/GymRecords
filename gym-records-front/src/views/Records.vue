@@ -8,13 +8,20 @@
           <v-btn @click="getList" color="amber" icon="mdi-refresh" size="x-small" variant="flat"></v-btn>
           <v-spacer></v-spacer>
           <v-btn @click="openDialog('Add')" color="green" icon="mdi-plus" size="x-small" variant="flat"></v-btn>
-          <v-btn class="ml-3" @click="doDelete" :color="!selected.length ? 'grey' : 'red'" :disabled="!selected.length" icon="mdi-trash-can" size="x-small" variant="flat"></v-btn>
+          <!-- <v-btn class="ml-3" @click="doDelete" :color="!selected.length ? 'grey' : 'red'" :disabled="!selected.length" icon="mdi-trash-can" size="x-small" variant="flat"></v-btn> -->
         </div>
 
+        <div class="d-flex justify-center pa-1">
+          <PartsTextMonth v-model="month"></PartsTextMonth>
+        </div>
+
+        <!-- ★ records table's date's timezone should be set to jst -->
+
         <v-data-table v-model="selected"
-          :headers="HEADERS" :items="items"
+          :headers="HEADERS" :items="items" :items-per-page="-1"
           :loading="StoreCommon.loading" :mobile="mobile"
-          show-select :sort-by="[{ key: 'date', order: 'desc' }]"
+          :show-select="false" :sort-by="[{ key: 'date', order: 'desc' }]"
+          class="px-2"
         >
           <!-- Common -->
           <template #no-data>
@@ -39,11 +46,11 @@
 
           <!-- Mobile -->
           <template v-if="mobile" #item="{ internalItem, isSelected, toggleSelect }">
-            <v-card class="border-b mb-1 mobile-card" :class="{ 'bg-orange-lighten-4' : isSelected(internalItem) }" elevation="0" rounded="15">
+            <v-card class="border mb-2 mobile-card" :class="{ 'bg-orange-lighten-4' : isSelected(internalItem) }" elevation="0" rounded="15">
               <v-card-text class="">
                 <div class="d-flex align-start">
-                  <v-checkbox-btn class="mr-4" :model-value="isSelected(internalItem)" @update:model-value="toggleSelect(internalItem)" style="max-width: max-content;"
-                  ></v-checkbox-btn>
+                  <!-- <v-checkbox-btn class="mr-4" :model-value="isSelected(internalItem)" @update:model-value="toggleSelect(internalItem)" style="max-width: max-content;"
+                  ></v-checkbox-btn> -->
                   <div class="w-100" @click="openDialog('Edit', internalItem.raw)">
                     <div class="d-flex mb-2">
                       <div class="text-title-large">{{ ComUtils.formatDate(internalItem.raw.date, 'fullDateWithWeekday') }}</div>
@@ -117,7 +124,7 @@
 </template>
 
 <script setup>
-  import { computed, onMounted, ref } from 'vue';
+  import { computed, onMounted, ref, watch } from 'vue';
   import { useCommonStore } from '@/store/StoreCommon.js';
   import { useDisplay } from 'vuetify';
   import { useRouter } from 'vue-router';
@@ -129,6 +136,7 @@
   import PartsRecordsSummary from '@/components/PartsRecordsSummary.vue';
   import PartsTextArea from '@/components/PartsTextArea.vue';
   import PartsTextDate from '@/components/PartsTextDate.vue';
+  import PartsTextMonth from '../components/PartsTextMonth.vue';
   import PartsTextSelect from '@/components/PartsTextSelect.vue';
   import PartsWeightsSets from '@/components/PartsWeightsSets.vue';
 
@@ -141,6 +149,7 @@
   const { mobile } = useDisplay();
 
   // Page
+  const month = ref(new Date().toISOString().slice(0, 7));
   const items = ref([]);
   const selected = ref([]);
 
@@ -177,6 +186,12 @@
       StoreCommon.addRecord = false;
       openDialog('Add');
     }
+
+    // Home ⇒ Edit Latest Record
+    if (!ComUtils.isEmptyObject(StoreCommon.editRecord)) {
+      openDialog('Edit', StoreCommon.editRecord);
+      StoreCommon.editRecord = {};
+    }
   });
 
   const doAction = async () => {
@@ -197,7 +212,13 @@
     });
 
     if (action.value === 'Add') {
-      await ComDbUtils.insertTableByLogin(TABLE_NAME, { data: inputItem.value }, StoreCommon);
+      // await ComDbUtils.insertTableByLogin(TABLE_NAME, { data: inputItem.value }, StoreCommon);
+      const data = {
+        user_id: StoreCommon.loginid,
+        data: inputItem.value,
+        date: inputItem.value.date
+      }
+      await ComDbUtils.insertIntoTable(TABLE_NAME, data);
     }
     else if (action.value === 'Edit') {
       await ComDbUtils.updateTable(TABLE_NAME, inputItem.value.id, { data: inputItem.value });
@@ -226,7 +247,9 @@
   }
 
   const getList = async () => {
-    items.value = await ComDbUtils.selectTableByLogin(TABLE_NAME, StoreCommon);
+    // items.value = await ComDbUtils.selectTableByLogin(TABLE_NAME, StoreCommon);
+    items.value = await ComDbUtils.selectFromTable(TABLE_NAME, { user_id: StoreCommon.loginid, date_text: `${ month.value }%` });
+    // items.value = await ComDbUtils.selectFromTable(TABLE_NAME, { user_id: StoreCommon.loginid });
     StoreCommon.records = items.value;
   }
 
@@ -278,6 +301,8 @@
     }
     inputItem.value.exercises = newExercises;
   }
+
+  watch(month, async () => { await getList(); });
 </script>
 
 <style>
